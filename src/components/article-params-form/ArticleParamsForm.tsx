@@ -3,16 +3,26 @@ import { Button } from 'src/ui/button';
 
 import styles from './ArticleParamsForm.module.scss';
 import { useEffect, useRef, useState } from 'react';
-import { ArticleStateType, backgroundColors, contentWidthArr, defaultArticleState, fontColors, fontFamilyOptions, fontSizeOptions } from 'src/constants/articleProps';
+import {
+	ArticleStateType,
+	backgroundColors,
+	contentWidthArr,
+	defaultArticleState,
+	fontColors,
+	fontFamilyOptions,
+	fontSizeOptions,
+} from 'src/constants/articleProps';
 import { Select } from 'src/ui/select/Select';
 import { RadioGroup } from 'src/ui/radio-group/RadioGroup';
 import clsx from 'clsx';
 
 type ArticleParamsFormProps = {
-	onApply: (state: ArticleStateType) => void;
+	onApplyStyles: (state: ArticleStateType) => void;
 };
 
-export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
+export const ArticleParamsForm = ({
+	onApplyStyles,
+}: ArticleParamsFormProps) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [formState, setFormState] = useState(defaultArticleState);
 
@@ -20,32 +30,37 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
-			if (isOpen && asideRef.current && !asideRef.current.contains(event.target as Node)){
+			if (
+				isOpen &&
+				asideRef.current &&
+				!asideRef.current.contains(event.target as Node)
+			) {
 				setIsOpen(false);
 			}
 		};
 
 		document.addEventListener('mousedown', handleClickOutside);
-		return () =>
-			document.removeEventListener('mousedown', handleClickOutside);
+		return () => document.removeEventListener('mousedown', handleClickOutside);
 	}, [isOpen]);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		onApply(formState);
+		onApplyStyles(formState);
 	};
 
 	const handleReset = () => {
 		setFormState(defaultArticleState);
-		onApply(defaultArticleState);
+		onApplyStyles(defaultArticleState);
 	};
 
 	return (
 		<>
 			<ArrowButton isOpen={isOpen} onClick={() => setIsOpen((prev) => !prev)} />
-			<aside className={clsx(styles.container, { [styles.container_open]: isOpen })} ref={asideRef}>
+			<aside
+				className={clsx(styles.container, { [styles.container_open]: isOpen })}
+				ref={asideRef}>
 				<form className={styles.form} onSubmit={handleSubmit}>
-				<Select
+					<Select
 						title='Шрифт'
 						options={fontFamilyOptions}
 						selected={formState.fontFamilyOption}
@@ -74,10 +89,7 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 						title='Ширина контента'
 						name='contentWidth'
 						options={contentWidthArr}
-						selected={{
-							...formState.contentWidth,
-							title: formState.contentWidth.value
-						}}
+						selected={formState.contentWidth}
 						onChange={(option) =>
 							setFormState((prev) => ({
 								...prev,
@@ -110,10 +122,13 @@ export const ArticleParamsForm = ({ onApply }: ArticleParamsFormProps) => {
 						}
 					/>
 
-
-
 					<div className={styles.bottomContainer}>
-						<Button title='Сбросить' htmlType='reset' type='clear' onClick={handleReset} />
+						<Button
+							title='Сбросить'
+							htmlType='reset'
+							type='clear'
+							onClick={handleReset}
+						/>
 						<Button title='Применить' htmlType='submit' type='apply' />
 					</div>
 				</form>
